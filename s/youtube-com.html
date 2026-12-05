@@ -54,9 +54,9 @@ h1{font-size:21px;margin:4px 0 10px;line-height:1.5}
 <img class="dest-img" src="https://www.youtube.com/img/desktop/yt_1200.png" alt="YouTube">
 <h1>YouTube</h1>
 <p class="desc">Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube.</p>
-<p class="dest-url">https://youtube.com/</p>
+<p class="dest-url">https://youtube.com</p>
 <p class="warn">このページは Ad-Hub の共有ページです。「開く」を押すと、上の外部サイトへ移動します。心当たりのないリンクの場合は、開かずにこのページを閉じてください。</p>
-<a class="btn" id="openBtn" href="https://youtube.com/" rel="noopener">今すぐ開く</a>
+<a class="btn" id="openBtn" href="https://youtube.com" rel="noopener">今すぐ開く</a>
 <p class="count" id="countText"></p>
 <button class="btn sub" id="cancelBtn">キャンセル（自動で移動しない）</button>
 <p class="note"><a href="/" style="color:#2563eb;text-decoration:none">リンク共有トップへ戻る</a></p>
@@ -66,7 +66,7 @@ h1{font-size:21px;margin:4px 0 10px;line-height:1.5}
 <script>
 (function(){
 "use strict";
-var DEST="https://youtube.com/";
+var DEST="https://youtube.com";
 function isSafe(u){
   try{
     var url=new URL(u);
