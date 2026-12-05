@@ -32,6 +32,14 @@
  *   ※ slug は URL から生成した「想定」値。同名の生成済みページが既にある場合は
  *     ワークフロー側で上書き更新される（予約slug・手作りページは連番になる）。
  * 失敗: 4xx/5xx { "ok": false, "error": "理由" }
+ *
+ * クイズ＆診断メーカー（/quiz/）:
+ * POST { "type":"quiz", "slug":"...", "payload":"quiz:<base64url JSON>" }
+ *   → workflow_dispatch（url入力に payload）で quiz/q/<slug>.html を生成
+ * POST { "type":"quiz-result", "slug":"...", "result":{name,answers,summary,at} }
+ *   → quiz/results/<slug>.json に回答を追記（Contents API。GH_TOKENにContents読み書き必須）
+ * POST { "type":"quiz-results", "slug":"...", "key":"作成者キー" }
+ *   → 生成ページ内の keyHash と照合して回答一覧を返す
  */
 
 const ALLOWED_ORIGINS = [
@@ -102,6 +110,142 @@ function jsonResponse(data, status, origin) {
   });
 }
 
+
+const QUIZ_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,59}$/;
+
+function ghHeaders(env) {
+  return {
+    "Authorization": "Bearer " + env.GH_TOKEN,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "User-Agent": "share-ad-worker",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+}
+
+async function dispatchWorkflow(env, inputs) {
+  const res = await fetch(
+    "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO +
+      "/actions/workflows/" + WORKFLOW_FILE + "/dispatches",
+    { method: "POST", headers: ghHeaders(env), body: JSON.stringify({ ref: "main", inputs: inputs }) }
+  );
+  return res.status;
+}
+
+async function ghGetFile(env, path) {
+  const res = await fetch(
+    "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + path,
+    { headers: ghHeaders(env) }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("GitHub取得失敗 HTTP " + res.status);
+  const j = await res.json();
+  const bin = atob(String(j.content || "").replace(/\n/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { text: new TextDecoder().decode(bytes), sha: j.sha };
+}
+
+async function ghPutFile(env, path, text, message, sha) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  const body = { message: message, content: btoa(bin), branch: "main" };
+  if (sha) body.sha = sha;
+  const res = await fetch(
+    "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/contents/" + path,
+    { method: "PUT", headers: ghHeaders(env), body: JSON.stringify(body) }
+  );
+  return res.status;
+}
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => ("0" + b.toString(16)).slice(-2)).join("");
+}
+
+async function quizKeyHash(env, slug) {
+  const page = await ghGetFile(env, "quiz/q/" + slug + ".html");
+  if (!page) return null;
+  const m = page.text.match(/"keyHash"\s*:\s*"([0-9a-f]{64})"/);
+  return m ? m[1] : null;
+}
+
+async function handleQuiz(body, env, origin) {
+  const slug = sanitizeSlug(body.slug);
+  const payload = typeof body.payload === "string" ? body.payload : "";
+  if (!QUIZ_SLUG_RE.test(slug)) return jsonResponse({ ok: false, error: "ページ名が正しくありません" }, 400, origin);
+  if (!payload.startsWith("quiz:") || payload.length > 60000 || !/^[A-Za-z0-9:_-]+$/.test(payload)) {
+    return jsonResponse({ ok: false, error: "クイズデータが正しくありません" }, 400, origin);
+  }
+  let status;
+  try { status = await dispatchWorkflow(env, { url: payload, slug: slug }); }
+  catch (e) { return jsonResponse({ ok: false, error: "GitHubへの接続に失敗しました" }, 502, origin); }
+  if (status !== 204) return jsonResponse({ ok: false, error: "GitHub Actionsの起動に失敗しました（HTTP " + status + "）" }, 502, origin);
+  return jsonResponse({ ok: true, slug: slug, quizUrl: SITE_BASE + "/quiz/q/" + slug + ".html" }, 200, origin);
+}
+
+async function handleQuizResult(body, env, origin) {
+  const slug = sanitizeSlug(body.slug);
+  const r = body.result;
+  if (!QUIZ_SLUG_RE.test(slug) || !r || typeof r !== "object") {
+    return jsonResponse({ ok: false, error: "回答データが正しくありません" }, 400, origin);
+  }
+  const item = {
+    name: String(r.name || "").slice(0, 40),
+    summary: String(r.summary || "").slice(0, 120),
+    at: String(r.at || new Date().toISOString()).slice(0, 40),
+    answers: Array.isArray(r.answers) ? r.answers.slice(0, 50).map((a) => ({
+      q: String((a && a.q) || "").slice(0, 300),
+      choice: String((a && a.choice) || "").slice(0, 200),
+      correct: a && typeof a.correct === "boolean" ? a.correct : null,
+    })) : [],
+  };
+  try {
+    const keyHash = await quizKeyHash(env, slug);
+    if (!keyHash) return jsonResponse({ ok: false, error: "クイズページが見つかりません" }, 404, origin);
+    const path = "quiz/results/" + slug + ".json";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const existing = await ghGetFile(env, path);
+      let data = { keyHash: keyHash, items: [] };
+      if (existing) {
+        try { data = JSON.parse(existing.text); } catch (e) { data = { keyHash: keyHash, items: [] }; }
+        if (!Array.isArray(data.items)) data.items = [];
+        data.keyHash = keyHash;
+      }
+      if (data.items.length >= 500) return jsonResponse({ ok: false, error: "回答の上限に達しています" }, 400, origin);
+      data.items.push(item);
+      const status = await ghPutFile(env, path, JSON.stringify(data, null, 1),
+        "クイズ回答を保存: " + slug, existing ? existing.sha : null);
+      if (status === 200 || status === 201) return jsonResponse({ ok: true }, 200, origin);
+      if (status !== 409 && status !== 422) {
+        return jsonResponse({ ok: false, error: "回答の保存に失敗しました（HTTP " + status + "）" }, 502, origin);
+      }
+    }
+    return jsonResponse({ ok: false, error: "回答の保存に失敗しました" }, 502, origin);
+  } catch (e) {
+    return jsonResponse({ ok: false, error: "回答の保存に失敗しました" }, 502, origin);
+  }
+}
+
+async function handleQuizResults(body, env, origin) {
+  const slug = sanitizeSlug(body.slug);
+  const key = typeof body.key === "string" ? body.key : "";
+  if (!QUIZ_SLUG_RE.test(slug) || !key) return jsonResponse({ ok: false, error: "ページ名と作成者キーが必要です" }, 400, origin);
+  try {
+    const keyHash = await quizKeyHash(env, slug);
+    if (!keyHash) return jsonResponse({ ok: false, error: "クイズページが見つかりません（公開まで数分かかることがあります）" }, 404, origin);
+    if ((await sha256Hex(key)) !== keyHash) return jsonResponse({ ok: false, error: "作成者キーが違います" }, 403, origin);
+    const existing = await ghGetFile(env, "quiz/results/" + slug + ".json");
+    if (!existing) return jsonResponse({ ok: true, items: [] }, 200, origin);
+    let data = {};
+    try { data = JSON.parse(existing.text); } catch (e) { data = {}; }
+    return jsonResponse({ ok: true, items: Array.isArray(data.items) ? data.items : [] }, 200, origin);
+  } catch (e) {
+    return jsonResponse({ ok: false, error: "結果の取得に失敗しました" }, 502, origin);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -122,6 +266,13 @@ export default {
       body = await request.json();
     } catch (e) {
       return jsonResponse({ ok: false, error: "JSONの形式が正しくありません" }, 400, origin);
+    }
+
+    if (body.type === "quiz" || body.type === "quiz-result" || body.type === "quiz-results") {
+      if (!env.GH_TOKEN) return jsonResponse({ ok: false, error: "サーバー設定（GH_TOKEN）が未完了です" }, 500, origin);
+      if (body.type === "quiz") return handleQuiz(body, env, origin);
+      if (body.type === "quiz-result") return handleQuizResult(body, env, origin);
+      return handleQuizResults(body, env, origin);
     }
 
     const targetUrl = typeof body.url === "string" ? body.url.trim() : "";

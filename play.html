@@ -65,12 +65,12 @@ h1{font-size:26px;line-height:1.4;margin:6px 0 10px}
 <body>
 <header class="bar"><div class="bar-in">
 <a class="brand" href="/">Ad-Hub リンク共有</a>
-<a class="back" href="/quiz.html">クイズ＆診断メーカー</a>
+<a class="back" href="/quiz/">クイズ＆診断メーカー</a>
 </div></header>
 
 <main class="wrap">
 <section class="panel" id="stage" aria-live="polite"></section>
-<p class="foot"><a href="/quiz.html">自分もクイズ＆診断を作る</a> ｜ <a href="/">リンク共有の作成画面</a> ｜ <a href="/links.html">リンク集</a></p>
+<p class="foot"><a href="/quiz/">自分もクイズ＆診断を作る</a> ｜ <a href="/">リンク共有の作成画面</a> ｜ <a href="/links.html">リンク集</a></p>
 </main>
 
 <script>
@@ -117,7 +117,7 @@ function showError(){
   stage.innerHTML="";
   stage.appendChild(el("h1",null,"クイズを読めませんでした"));
   stage.appendChild(el("p","lead","リンクが壊れているか、クイズのデータが入っていません。自分でクイズや診断を作って友達に送ることもできます。"));
-  var a=el("a","btn wide","クイズ＆診断メーカーを開く");a.href="/quiz.html";
+  var a=el("a","btn wide","クイズ＆診断メーカーを開く");a.href="/quiz/";
   stage.appendChild(a);
 }
 if(!valid(data)){showError();return;}
@@ -135,7 +135,7 @@ function resultActions(){
       navigator.share(payload).catch(function(e){if(e&&e.name==="AbortError")return;copyText(location.href,share);});
     }else{copyText(location.href,share);}
   });
-  var make=el("a","btn sub","自分も作る");make.href="/quiz.html";
+  var make=el("a","btn sub","自分も作る");make.href="/quiz/";
   row.appendChild(share);row.appendChild(make);
   return row;
 }

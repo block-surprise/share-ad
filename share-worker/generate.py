@@ -3,6 +3,7 @@
 # 標準ライブラリのみ使用（urllib + re）。GitHub Actions の share-page ワークフローから
 # `python3 share-worker/generate.py` として実行される。
 # 環境変数: TARGET_URL（必須）, TARGET_SLUG（任意）
+import base64
 import html
 import json
 import os
@@ -224,6 +225,146 @@ document.getElementById("cancelBtn").addEventListener("click",function(){
 """
 
 
+QUIZ_MARKER = "<!-- share-ad generated quiz page -->"
+QUIZ_OUT_DIR = os.path.join("quiz", "q")
+
+QUIZ_TEMPLATE = """<!DOCTYPE html>
+<!-- share-ad generated quiz page -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__｜クイズ＆診断</title>
+<meta name="description" content="__DESC__">
+<link rel="icon" type="image/jpeg" href="/favicon.jpg">
+<link rel="apple-touch-icon" href="/favicon.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESC__">
+<meta property="og:type" content="website">
+<meta property="og:image" content="__IMAGE__">
+<meta property="og:url" content="__SELF_URL__">
+<meta property="og:site_name" content="Ad-Hub クイズ＆診断">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="__TITLE__">
+<meta name="twitter:description" content="__DESC__">
+<meta name="twitter:image" content="__IMAGE__">
+<link rel="canonical" href="__SELF_URL__">
+<meta name="robots" content="noindex,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eef6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:15px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:26px 16px 52px}
+.panel{background:#fff;border-radius:18px;padding:24px;box-shadow:0 4px 14px rgba(0,0,0,.07);margin-bottom:18px;text-align:center}
+h1{font-size:29px;line-height:1.45;margin:6px 0 12px}
+.lead{color:#444;font-size:16px;line-height:1.8;margin:0 0 20px;white-space:pre-wrap}
+.cover,.qimg{max-width:100%;max-height:340px;border-radius:14px;margin:0 auto 18px;display:block;border:1px solid #e5e7eb}
+.progress{color:#777;font-size:14px;font-weight:bold;margin:0 0 10px}
+.qtext{font-size:22px;font-weight:bold;line-height:1.6;margin:0 0 20px;white-space:pre-wrap}
+.name-input{width:100%;font-size:17px;padding:14px;border:2px solid #dbeafe;border-radius:12px;background:#f8fbff;font-family:inherit;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#2563eb;color:#fff;font-weight:bold;font-size:17px;border:none;border-radius:12px;padding:15px 22px;cursor:pointer;font-family:inherit;text-decoration:none;min-height:56px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
+.btn.wide{width:100%;margin-top:16px}
+.choices{display:grid;gap:12px}
+.choice{width:100%;text-align:left;background:#f8fbff;color:#222;border:2px solid #dbeafe;border-radius:14px;padding:17px;font-size:18px;font-weight:bold;cursor:pointer;font-family:inherit;min-height:62px;line-height:1.55}
+.choice.correct{background:#dcfce7;border-color:#22c55e}
+.choice.wrong{background:#fee2e2;border-color:#ef4444}
+.choice.picked{background:#eff6ff;border-color:#2563eb}
+.choice:disabled{cursor:default;opacity:1}
+.feedback{display:none;border-radius:14px;padding:17px;margin-top:16px;font-size:16px;line-height:1.75;text-align:left;white-space:pre-wrap}
+.feedback.ok{background:#f0fdf4;border:2px solid #bbf7d0;color:#166534}
+.feedback.ng{background:#fef2f2;border:2px solid #fecaca;color:#991b1b}
+.feedback.info{background:#eff6ff;border:2px solid #bfdbfe;color:#1e40af}
+.big-score{font-size:46px;font-weight:bold;color:#2563eb;margin:12px 0;line-height:1.2}
+.result-name{font-size:30px;font-weight:bold;color:#1d4ed8;margin:12px 0;line-height:1.45}
+.envelope{font-size:78px;line-height:1.2;margin:16px 0;cursor:pointer;background:none;border:none;font-family:inherit}
+.card-msg{display:none;font-size:20px;line-height:1.9;white-space:pre-wrap;background:#fdf2f8;border:2px solid #fbcfe8;border-radius:16px;padding:24px;margin-top:16px;text-align:left}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.foot{text-align:center;color:#999;font-size:13px;line-height:1.8}
+.foot a{color:#2563eb;text-decoration:none}
+@media(max-width:560px){.wrap{padding:20px 13px 44px}.panel{padding:19px}.action-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/">Ad-Hub リンク共有</a>
+<a class="back" href="/quiz/">クイズ＆診断メーカー</a>
+</div></header>
+<main class="wrap">
+<section class="panel" id="stage" aria-live="polite"></section>
+<p class="foot"><a href="/quiz/">自分もクイズ＆診断を作る</a> ｜ <a href="/">リンク共有の作成画面</a> ｜ <a href="/links.html">リンク集</a></p>
+</main>
+<script type="application/json" id="quiz-data">__DATA_JSON__</script>
+<script src="/quiz/play.js"></script>
+</body>
+</html>
+"""
+
+
+def quiz_unique_slug(slug):
+    candidate = slug
+    n = 2
+    while True:
+        path = os.path.join(QUIZ_OUT_DIR, candidate + ".html")
+        if not os.path.exists(path):
+            return candidate
+        try:
+            with open(path, encoding="utf-8") as f:
+                content = f.read()
+        except OSError:
+            content = ""
+        if QUIZ_MARKER in content:
+            return candidate
+        candidate = "%s-%d" % (slug, n)
+        n += 1
+
+
+def generate_quiz(payload, slug_in):
+    code = payload[len("quiz:"):]
+    code += "=" * (-len(code) % 4)
+    try:
+        data = json.loads(base64.urlsafe_b64decode(code.encode("ascii")).decode("utf-8"))
+    except Exception:
+        fail("クイズデータを読み取れませんでした")
+    if not isinstance(data, dict) or data.get("mode") not in ("quiz", "diag", "compat", "poll", "card"):
+        fail("クイズデータの形式が正しくありません")
+    title = str(data.get("title") or "").strip()[:120]
+    if not title:
+        fail("タイトルがありません")
+    desc = str(data.get("desc") or "").strip()[:300]
+    cover = str(data.get("cover") or "").strip()
+    image = cover if validate_url(cover) else DEFAULT_IMAGE
+    slug = sanitize_slug(slug_in) or sanitize_slug(str(data.get("slug") or "")) or "quiz"
+    slug = quiz_unique_slug(slug)
+    data["slug"] = slug
+    self_url = "%s/quiz/q/%s.html" % (SITE_BASE, slug)
+    data_json = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    page = QUIZ_TEMPLATE
+    page = page.replace("__TITLE__", esc(title))
+    page = page.replace("__DESC__", esc(desc))
+    page = page.replace("__IMAGE__", esc(image))
+    page = page.replace("__SELF_URL__", esc(self_url))
+    page = page.replace("__DATA_JSON__", data_json)
+    os.makedirs(QUIZ_OUT_DIR, exist_ok=True)
+    out_path = os.path.join(QUIZ_OUT_DIR, slug + ".html")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(page)
+    print("作成しました: %s" % out_path)
+    print("共有URL: " + self_url)
+    env_file = os.environ.get("GITHUB_ENV")
+    if env_file:
+        with open(env_file, "a", encoding="utf-8") as f:
+            f.write("PAGE_PATH=%s\n" % out_path)
+            f.write("PAGE_SLUG=%s\n" % slug)
+            f.write("PAGE_URL=%s\n" % self_url)
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -233,6 +374,9 @@ def main():
     slug_in = (os.environ.get("TARGET_SLUG") or "").strip()
     if not target:
         fail("URLが指定されていません")
+    if target.startswith("quiz:"):
+        generate_quiz(target, slug_in)
+        return
     if not validate_url(target):
         fail("URLは http:// または https:// で始まる必要があります: " + target)
     try:

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回答結果｜クイズ＆診断メーカー</title>
+<meta name="description" content="作成したクイズや診断の回答結果を確認できる、作成者用のページです。">
+<link rel="icon" type="image/jpeg" href="/favicon.jpg">
+<link rel="apple-touch-icon" href="/favicon.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eef6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:15px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:26px 16px 52px}
+h1{font-size:29px;margin:4px 0 10px}
+.lead{color:#444;font-size:16px;line-height:1.8;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 14px rgba(0,0,0,.07);margin-bottom:18px}
+label{display:block;font-size:15px;font-weight:bold;color:#333;margin:16px 0 7px}
+label:first-of-type{margin-top:0}
+input{width:100%;font-size:17px;padding:14px;border:2px solid #dbeafe;border-radius:12px;background:#f8fbff;font-family:inherit}
+input:focus{border-color:#2563eb;outline:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#2563eb;color:#fff;font-weight:bold;font-size:17px;border:none;border-radius:12px;padding:15px 22px;cursor:pointer;font-family:inherit;min-height:56px;width:100%;margin-top:18px}
+.btn:active{opacity:.85}
+.msg{display:none;border-radius:12px;padding:14px;font-size:15px;line-height:1.7;margin-top:16px}
+.msg.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+.msg.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.item{border:2px solid #eef2f7;border-radius:15px;padding:18px;margin-bottom:14px;background:#fbfdff}
+.item-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.item-name{font-size:18px;font-weight:bold}
+.item-date{color:#888;font-size:13px}
+.summary{display:inline-block;background:#eff6ff;color:#1d4ed8;font-weight:bold;border-radius:999px;padding:6px 14px;margin:10px 0;font-size:15px}
+.answer{font-size:15px;line-height:1.75;color:#333;margin:6px 0}
+.answer .q{color:#666}
+.ok{color:#15803d;font-weight:bold}.ng{color:#dc2626;font-weight:bold}
+.foot{text-align:center;color:#999;font-size:13px;line-height:1.8}
+.foot a{color:#2563eb;text-decoration:none}
+@media(max-width:560px){.wrap{padding:20px 13px 44px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/">Ad-Hub リンク共有</a>
+<a class="back" href="/quiz/">メーカー</a>
+</div></header>
+<main class="wrap">
+<h1>回答結果</h1>
+<p class="lead">作成時に発行された確認リンクから開くと、自動で表示されます。手入力でも確認できます。</p>
+<section class="panel">
+<label for="slugInput">ページ名（slug）</label>
+<input type="text" id="slugInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例：my-quiz">
+<label for="keyInput">作成者キー</label>
+<input type="text" id="keyInput" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="作成時に発行されたキー">
+<button type="button" class="btn" id="loadBtn">結果を表示する</button>
+<p class="msg error" id="errBox" role="alert"></p>
+<p class="msg info" id="infoBox"></p>
+</section>
+<section id="list"></section>
+<p class="foot"><a href="/quiz/">クイズ＆診断メーカー</a> ｜ <a href="/">リンク共有</a> ｜ <a href="/links.html">リンク集</a></p>
+</main>
+<script>
+(function(){
+"use strict";
+var WORKER_URL="https://share.proluce.workers.dev";
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+var params=new URLSearchParams(location.search);
+document.getElementById("slugInput").value=params.get("slug")||"";
+document.getElementById("keyInput").value=params.get("key")||"";
+function show(id,text){var e=document.getElementById(id);e.textContent=text;e.style.display=text?"block":"none";}
+function load(){
+  var slug=document.getElementById("slugInput").value.trim();
+  var key=document.getElementById("keyInput").value.trim();
+  show("errBox","");show("infoBox","");
+  if(!slug||!key){show("errBox","ページ名と作成者キーを入力してください。");return;}
+  var btn=document.getElementById("loadBtn");btn.disabled=true;btn.textContent="読み込み中…";
+  fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({type:"quiz-results",slug:slug,key:key})})
+  .then(function(res){return res.json();})
+  .then(function(j){
+    if(!j.ok)throw new Error(j.error||"読み込めませんでした");
+    var list=document.getElementById("list");list.innerHTML="";
+    var items=(j.items||[]).slice().reverse();
+    if(!items.length){show("infoBox","まだ回答はありません。共有リンクを友達に送ってみてください。");return;}
+    show("infoBox","回答 "+items.length+" 件（新しい順）");
+    items.forEach(function(it){
+      var box=el("div","item");
+      var head=el("div","item-head");
+      head.appendChild(el("span","item-name",it.name||"名前なし"));
+      var d=it.at?new Date(it.at):null;
+      head.appendChild(el("span","item-date",d&&!isNaN(d)?d.toLocaleString("ja-JP"):""));
+      box.appendChild(head);
+      if(it.summary)box.appendChild(el("span","summary",it.summary));
+      (it.answers||[]).forEach(function(a){
+        var p=el("p","answer");
+        p.appendChild(el("span","q",a.q+" → "));
+        p.appendChild(document.createTextNode(a.choice||""));
+        if(a.correct===true)p.appendChild(el("span","ok"," ○"));
+        if(a.correct===false)p.appendChild(el("span","ng"," ×"));
+        box.appendChild(p);
+      });
+      list.appendChild(box);
+    });
+  })
+  .catch(function(e){show("errBox",e.message||"読み込めませんでした。");})
+  .then(function(){btn.disabled=false;btn.textContent="結果を表示する";});
+}
+document.getElementById("loadBtn").addEventListener("click",load);
+if(params.get("slug")&&params.get("key"))load();
+})();
+</script>
+</body>
+</html>
