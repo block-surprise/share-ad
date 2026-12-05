@@ -133,8 +133,6 @@ TEMPLATE = """<!DOCTYPE html>
 <title>__TITLE__</title>
 <meta name="description" content="__DESC__">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" href="https://ad-hub.f5.si/favicon.png">
-<link rel="apple-touch-icon" href="https://ad-hub.f5.si/favicon.png">
 <meta property="og:title" content="__TITLE__">
 <meta property="og:description" content="__DESC__">
 <meta property="og:type" content="website">
