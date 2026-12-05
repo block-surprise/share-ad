@@ -28,9 +28,9 @@
  *
  * ===== 受け付けるリクエスト =====
  * POST /  JSON: { "url": "https://example.com/...", "slug": "任意のslug（省略可）" }
- * 成功: 200 { "ok": true, "slug": "想定slug", "shareUrl": "https://share.ad-hub.f5.si/<slug>.html" }
- *   ※ slug は URL から生成した「想定」値。同名ページが既にある場合は
- *     ワークフロー側で -2 などの連番が付くことがある。
+ * 成功: 200 { "ok": true, "slug": "想定slug", "shareUrl": "https://share.ad-hub.f5.si/s/<slug>.html" }
+ *   ※ slug は URL から生成した「想定」値。同名の生成済みページが既にある場合は
+ *     ワークフロー側で上書き更新される（予約slug・手作りページは連番になる）。
  * 失敗: 4xx/5xx { "ok": false, "error": "理由" }
  */
 
@@ -43,7 +43,7 @@ const SITE_BASE = "https://share.ad-hub.f5.si";
 const GITHUB_OWNER = "block-surprise";
 const GITHUB_REPO = "share-ad";
 const WORKFLOW_FILE = "share-page.yml";
-// リポジトリ直下の既存ファイルと衝突させない slug（ワークフロー側でも同じ扱い）
+// 生成先 s/ 配下でも使わない予約 slug（生成側 generate.py でも同じ扱い）
 const RESERVED_SLUGS = new Set(["index", "404", "readme", "cname"]);
 
 // ワークフロー側（Python）の make_slug と同じ規則で slug を予測する
@@ -178,7 +178,7 @@ export default {
     }
 
     return jsonResponse(
-      { ok: true, slug: slug, shareUrl: SITE_BASE + "/" + slug + ".html" },
+      { ok: true, slug: slug, shareUrl: SITE_BASE + "/s/" + slug + ".html" },
       200,
       origin
     );

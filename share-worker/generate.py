@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Ad-Hub リンク共有：共有先URLのOGPを取得し、専用ページ <slug>.html をリポジトリ直下に生成する。
+# Ad-Hub リンク共有：共有先URLのOGPを取得し、専用ページ s/<slug>.html を生成する。
 # 標準ライブラリのみ使用（urllib + re）。GitHub Actions の share-page ワークフローから
 # `python3 share-worker/generate.py` として実行される。
 # 環境変数: TARGET_URL（必須）, TARGET_SLUG（任意）
@@ -13,7 +13,7 @@ import urllib.error
 from urllib.parse import urlparse, urljoin
 
 SITE_BASE = "https://share.ad-hub.f5.si"
-OUT_DIR = "."
+OUT_DIR = "s"
 DEFAULT_IMAGE = "https://ad-hub.f5.si/ad-hub.png"
 GENERATED_MARKER = "<!-- share-ad generated share page -->"
 RESERVED_SLUGS = {"index", "404", "readme", "cname"}
@@ -117,7 +117,7 @@ def unique_slug(slug, dest_url):
             content = ""
         # 既存ファイルを上書きしてよいのは、この仕組みで生成済みの共有ページだけ。
         # 行き先URLが変わっていても同じslugのまま更新する。
-        # index.html 等の予約slugと手作りページは決して上書きしない。
+        # 予約slugと、s/ 配下の手作りページは決して上書きしない。
         if GENERATED_MARKER in content:
             return candidate
         candidate = "%s-%d" % (slug, n)
@@ -132,6 +132,7 @@ TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <meta name="description" content="__DESC__">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="https://ad-hub.f5.si/favicon.png">
 <link rel="apple-touch-icon" href="https://ad-hub.f5.si/favicon.png">
 <meta property="og:title" content="__TITLE__">
@@ -255,7 +256,7 @@ def main():
     if not slug:
         slug = make_slug(target)
     slug = unique_slug(slug, target)
-    self_url = "%s/%s.html" % (SITE_BASE, slug)
+    self_url = "%s/s/%s.html" % (SITE_BASE, slug)
     desc_block = '<p class="desc">%s</p>' % esc(desc) if desc else ""
     page = TEMPLATE
     page = page.replace("__TITLE__", esc(title))
