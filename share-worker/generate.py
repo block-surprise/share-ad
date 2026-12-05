@@ -132,8 +132,8 @@ TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <meta name="description" content="__DESC__">
-<link rel="icon" type="image/jpeg" href="/IMG_4723.jpeg">
-<link rel="apple-touch-icon" href="/IMG_4723.jpeg">
+<link rel="icon" type="image/jpeg" href="/favicon.jpg">
+<link rel="apple-touch-icon" href="/favicon.jpg">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:title" content="__TITLE__">
 <meta property="og:description" content="__DESC__">
