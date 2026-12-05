@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クイズ＆診断メーカー｜Ad-Hub リンク共有</title>
+<meta name="description" content="友達に送って遊べるクイズ・性格診断・相性チェック・メッセージカードを、テンプレートから簡単に作れるツールです。">
+<link rel="icon" type="image/jpeg" href="/favicon.jpg">
+<link rel="apple-touch-icon" href="/favicon.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="クイズ＆診断メーカー｜Ad-Hub リンク共有">
+<meta property="og:description" content="自分クイズ、雑学クイズ、性格診断、相性チェック、メッセージカードを友達に送って遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://share.ad-hub.f5.si/quiz.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="クイズ＆診断メーカー｜Ad-Hub リンク共有">
+<meta name="twitter:description" content="友達に送って遊べるクイズ＆診断をテンプレートから作れます。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://share.ad-hub.f5.si/quiz.html">
+<meta name="robots" content="index,follow">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eef6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:4px 0 8px}
+.lead{color:#555;font-size:14px;line-height:1.7;margin:0 0 20px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px}
+.panel h2{font-size:18px;margin:0 0 6px}
+.panel .intro{color:#555;font-size:14px;line-height:1.6;margin:0 0 16px}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpl{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:92px;padding:15px;border:2px solid #eef2f7;border-radius:15px;background:#f8fbff;color:#222;cursor:pointer;font-family:inherit}
+.tpl:active{opacity:.82}
+.tpl.sel{border-color:#2563eb;background:#eff6ff}
+.tpl-icon{flex:0 0 auto;width:42px;height:42px;border-radius:13px;background:var(--c,#dbeafe);color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:bold}
+.tpl-name{display:block;font-size:16px;font-weight:bold;line-height:1.35;margin:1px 0 4px}
+.tpl-desc{display:block;color:#555;font-size:13px;line-height:1.55}
+label{display:block;font-size:13px;font-weight:bold;color:#444;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+input[type=text],input[type=url],textarea,select{width:100%;font-size:16px;padding:13px 14px;border:2px solid #dbeafe;border-radius:12px;outline:none;background:#f8fbff;font-family:inherit}
+textarea{min-height:84px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{border-color:#2563eb}
+.field-note{color:#888;font-size:12px;line-height:1.6;margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 22px;cursor:pointer;font-family:inherit;text-decoration:none;min-height:52px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
+.btn.gray{background:#64748b;color:#fff}
+.btn.small{min-height:44px;padding:9px 14px;font-size:14px}
+.btn.wide{width:100%;margin-top:16px}
+.qbox{border:2px solid #eef2f7;border-radius:15px;padding:16px;margin-bottom:14px;background:#fbfdff}
+.qbox-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.qbox-head strong{margin-right:auto;font-size:15px}
+.choice-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.choice-row input[type=text]{flex:1;min-width:0}
+.choice-row select{width:auto;flex:0 0 auto;font-size:14px;padding:12px 8px}
+.radio-wrap{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:bold;color:#2563eb;flex:0 0 auto;margin:0}
+.radio-wrap input{width:22px;height:22px;accent-color:#2563eb}
+.del-btn{flex:0 0 auto;background:#fef2f2;color:#b91c1c;border:2px solid #fecaca;border-radius:10px;min-width:44px;min-height:44px;font-size:16px;cursor:pointer;font-family:inherit}
+.img-prev{display:none;max-width:100%;max-height:220px;border-radius:12px;margin-top:10px;border:1px solid #e5e7eb}
+.file-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.file-label{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#2563eb;border:2px solid #2563eb;border-radius:12px;padding:10px 16px;font-weight:bold;font-size:14px;cursor:pointer;min-height:48px;margin:0}
+.file-label input{display:none}
+.message{display:none;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:14px}
+.message.error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+.message.warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}
+.result{display:none;margin-top:20px}
+.success-box{border:2px solid #dbeafe;border-radius:14px;padding:16px;background:#f8fbff}
+.success-title{font-size:16px;font-weight:bold;color:#1d4ed8;margin:0 0 6px}
+.success-copy{color:#555;font-size:13px;line-height:1.6;margin:0 0 14px}
+.linkbox{display:flex;gap:8px;align-items:stretch}
+.linkbox input{flex:1;min-width:0;background:#fff;font-size:15px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.open-link{margin-top:10px;width:100%}
+.qrwrap{text-align:center;margin-top:16px}
+.qrbox{display:inline-block;background:#fff;padding:12px;border:1px solid #e5e7eb;border-radius:12px;min-width:60px;min-height:60px}
+.note{font-size:12px;color:#888;line-height:1.6}
+.foot{text-align:center;color:#999;font-size:12px;line-height:1.8;padding:4px 12px 0}
+.foot a{color:#2563eb;text-decoration:none}
+@media(max-width:560px){.wrap{padding:20px 13px 44px}.tpl-grid{grid-template-columns:1fr}.panel{padding:17px}.linkbox{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/">Ad-Hub リンク共有</a>
+<a class="back" href="/links.html">リンク集</a>
+</div></header>
+
+<main class="wrap">
+<h1>クイズ＆診断メーカー</h1>
+<p class="lead">テンプレートを選んで内容を書き換えるだけで、友達に送って遊べるクイズや診断のリンクが作れます。内容はリンクの中に埋め込まれるので、LINEなどでのプレビュー表示は共通のものになります。</p>
+
+<section class="panel" aria-labelledby="tplHeading">
+<h2 id="tplHeading">1. テンプレートを選ぶ</h2>
+<p class="intro">サンプルが入っているので、そのまま送っても、書き換えてもOKです。</p>
+<div class="tpl-grid" id="tplGrid"></div>
+</section>
+
+<section class="panel" aria-labelledby="editHeading">
+<h2 id="editHeading">2. 内容を編集する</h2>
+<p class="intro" id="modeNote"></p>
+<div id="editor"></div>
+<p class="message error" id="errBox" role="alert"></p>
+<button type="button" class="btn wide" id="createBtn">リンクを作る</button>
+
+<div class="result" id="result" aria-live="polite">
+<div class="success-box">
+<p class="success-title">できました！</p>
+<p class="success-copy">下のリンクを友達に送ると、クイズや診断で遊べます。</p>
+<label for="outLink" style="margin-top:0">共有リンク</label>
+<div class="linkbox"><input type="text" id="outLink" readonly></div>
+<p class="field-note" id="linkLen"></p>
+<p class="message warnbox" id="lenWarn"></p>
+<div class="action-row">
+<button type="button" class="btn" id="shareBtn">共有する</button>
+<button type="button" class="btn sub" id="copyBtn">コピー</button>
+</div>
+<a class="btn sub open-link" id="previewLink" href="#" target="_blank" rel="noopener">プレビューを開く</a>
+<div class="qrwrap" id="qrWrap">
+<div class="qrbox" id="qrcode" aria-label="共有リンクのQRコード"></div>
+<p class="note">QRコードからも開けます</p>
+</div>
+</div>
+</div>
+</section>
+
+<p class="foot"><a href="/">リンク共有の作成画面</a> ｜ <a href="/links.html">リンク集</a> ｜ <a href="/promo/">このツールの紹介</a> ｜ <a href="https://ad-hub.f5.si/tools/">便利ツール一覧</a> ｜ <a href="https://ad-hub.f5.si/">Ad-Hub トップ</a></p>
+</main>
+
+<script>
+(function(){
+"use strict";
+function Q(q,choices,answer,exp){return{q:q,img:"",choices:choices.map(function(t){return{t:t,type:0};}),answer:answer,exp:exp||""};}
+function DQ(q,pairs){return{q:q,img:"",choices:pairs.map(function(p){return{t:p[0],type:p[1]};}),answer:null,exp:""};}
+function R(name,desc){return{name:name,desc:desc};}
+
+var TEMPLATES=[
+{id:"self",icon:"私",color:"#fce7f3",name:"自分クイズ",desc:"友達は私のこと、どれくらい分かるかな？",mode:"quiz",
+ note:"正解にチェックを入れてください。友達が答えて、正解数でスコアが出ます。",
+ data:{title:"私のこと、どれくらい分かる？",desc:"全問正解できたら、私のことをよく知ってる証拠！",cover:"",message:"",
+ questions:[Q("私の好きな食べ物は？",["ラーメン","寿司","カレー","ハンバーグ"],0,""),
+  Q("私の趣味は？",["ゲーム","読書","スポーツ","料理"],0,""),
+  Q("私が一番行きたい場所は？",["海","山","海外旅行","家でゴロゴロ"],0,"")],results:[]}},
+{id:"trivia",icon:"雑",color:"#dbeafe",name:"雑学4択クイズ",desc:"豆知識を4択で出題",mode:"quiz",
+ note:"正解にチェックを入れ、解説も書けます。",
+ data:{title:"雑学4択クイズ",desc:"何問正解できるかな？",cover:"",message:"",
+ questions:[Q("日本で一番高い山は？",["富士山","北岳","奥穂高岳","槍ヶ岳"],0,"富士山は標高3,776mです。"),
+  Q("1円玉は何でできている？",["アルミニウム","鉄","銅","亜鉛"],0,"1円玉はアルミニウム100%でできています。"),
+  Q("サイコロの向かい合う面の合計は？",["7","6","8","10"],0,"どの面も向かい合う面と足すと7になります。")],results:[]}},
+{id:"truefalse",icon:"○×",color:"#dcfce7",name:"○×クイズ",desc:"正しいか間違いか、2択でサクッと",mode:"quiz",
+ note:"正解（○か×）にチェックを入れてください。",
+ data:{title:"○×クイズ",desc:"正しいと思う方を選んでね",cover:"",message:"",
+ questions:[Q("富士山は日本で一番高い山である",["○","×"],0,""),
+  Q("ペンギンは鳥の仲間ではない",["○","×"],1,"ペンギンは飛べない鳥の仲間です。"),
+  Q("1年は365日ちょうどである",["○","×"],1,"うるう年は366日あります。")],results:[]}},
+{id:"diag",icon:"診",color:"#ede9fe",name:"性格診断",desc:"選択肢でタイプを判定",mode:"diag",
+ note:"各選択肢に、どのタイプに数えるかを設定してください。一番多かったタイプが結果になります。",
+ data:{title:"性格診断",desc:"直感で選んでね。あなたのタイプが分かります。",cover:"",message:"",
+ questions:[DQ("休みの日、何をして過ごす？",[["友達と出かける",0],["家でゆっくりする",1],["新しい場所を探検する",2]]),
+  DQ("グループではどんな役割？",[["盛り上げ役",0],["聞き役・まとめ役",1],["アイデア出し役",2]]),
+  DQ("旅行の計画は？",[["みんなでワイワイ決める",0],["のんびり無計画",1],["行きたい所を全部調べる",2]])],
+ results:[R("ムードメーカー型","明るくて周りを元気にできるタイプ。人が集まる場所で輝きます。"),
+  R("マイペース型","落ち着いていて自分のペースを大切にするタイプ。信頼されやすい人です。"),
+  R("冒険家型","好奇心旺盛で新しいことに挑戦するタイプ。行動力が強みです。")]}},
+{id:"compat",icon:"相",color:"#fee2e2",name:"相性チェック",desc:"答えが合うほど相性％アップ",mode:"compat",
+ note:"あなたの答えにチェックを入れてください。友達の答えと合った割合が相性％になります。",
+ data:{title:"私との相性チェック",desc:"私と同じ答えを選べるかな？",cover:"",message:"",
+ questions:[Q("朝ごはんは？",["ごはん派","パン派","食べない派"],0,""),
+  Q("休みの日は？",["外に出たい","家でゆっくり","半々"],0,""),
+  Q("映画を見るなら？",["アクション","コメディ","感動もの","ホラー"],0,""),
+  Q("旅行するなら？",["海","山","街","温泉"],0,"")],results:[]}},
+{id:"psych",icon:"心",color:"#cffafe",name:"心理テスト",desc:"数問で心の中をのぞく",mode:"diag",
+ note:"各選択肢に、どの結果に数えるかを設定してください。",
+ data:{title:"心理テスト",desc:"深く考えず、直感で選んでね。",cover:"",message:"",
+ questions:[DQ("森の中で道が3つに分かれています。どこへ進む？",[["明るい花畑の道",0],["川沿いの道",1],["洞窟へ続く道",2]]),
+  DQ("そこで見つけた宝箱。中身は？",[["きらきらした宝石",0],["古い手紙",1],["不思議な鍵",2]])],
+ results:[R("前向きタイプ","明るい未来を信じて進める人。今の調子を大切に。"),
+  R("感受性タイプ","人の気持ちに敏感で優しい人。無理しすぎないでね。"),
+  R("探求タイプ","知りたい気持ちが強い人。新しい発見が待っています。")]}},
+{id:"poll",icon:"投",color:"#fef3c7",name:"アンケート・投票",desc:"みんなの意見を聞いてみよう",mode:"poll",
+ note:"集計はされません。開いた人がその場で選ぶだけの投票です。",
+ data:{title:"みんなに聞きたい！",desc:"直感で選んでね（集計はされません）",cover:"",message:"",
+ questions:[Q("きのこの山 vs たけのこの里、どっち派？",["きのこの山","たけのこの里"],null,""),
+  Q("目玉焼きには何をかける？",["しょうゆ","ソース","塩こしょう","何もかけない"],null,"")],results:[]}},
+{id:"image",icon:"画",color:"#ffedd5",name:"画像クイズ",desc:"画像を見て答えるクイズ",mode:"quiz",
+ note:"問題ごとに画像URLか画像ファイルを設定できます。正解にチェックを入れてください。",
+ data:{title:"画像クイズ",desc:"画像を見て答えてね",cover:"",message:"",
+ questions:[Q("この画像は何でしょう？（画像を設定してね）",["選択肢A","選択肢B","選択肢C","選択肢D"],0,"")],results:[]}},
+{id:"card",icon:"✉",color:"#fce7f3",name:"メッセージカード",desc:"開くとメッセージが出るカード",mode:"card",
+ note:"クイズではなく、開封するとメッセージが表示されるカードです。",
+ data:{title:"あなたへ",desc:"タップして開けてね",cover:"",message:"いつもありがとう！\nこれからもよろしくね。",questions:[],results:[]}},
+{id:"oshi",icon:"推",color:"#fce7f3",name:"推し当てクイズ",desc:"私の推し、分かるかな？",mode:"quiz",
+ note:"正解にチェックを入れてください。",
+ data:{title:"私の推し当てクイズ",desc:"私の推しのこと、どれくらい知ってる？",cover:"",message:"",
+ questions:[Q("私の推しの好きな食べ物は？",["選択肢A","選択肢B","選択肢C"],0,""),
+  Q("私が推しを好きになったきっかけは？",["選択肢A","選択肢B","選択肢C"],0,"")],results:[]}},
+{id:"ranking",icon:"順",color:"#e0e7ff",name:"ランキング当て",desc:"1位を当ててみよう",mode:"quiz",
+ note:"1位（正解）にチェックを入れてください。",
+ data:{title:"ランキング当てクイズ",desc:"1位はどれでしょう？",cover:"",message:"",
+ questions:[Q("私の好きなものランキング、1位は？",["候補A","候補B","候補C","候補D"],0,"")],results:[]}}
+];
+
+var state=null, currentTpl=null, currentLink="";
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function encodeData(obj){
+  var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function isSafeImg(u){return /^https?:\/\//i.test(u)||/^data:image\//i.test(u);}
+
+function flashButton(btn,text){var old=btn.textContent;btn.textContent=text;setTimeout(function(){btn.textContent=old;},1600);}
+function copyText(text,btn){
+  function done(){flashButton(btn,"コピーしました");}
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+}
+function shareLink(url,btn){
+  var data={title:state.title||"クイズ＆診断",text:(state.title||"クイズ＆診断")+" に挑戦してね！",url:url};
+  if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){
+    navigator.share(data).catch(function(e){if(e&&e.name==="AbortError")return;copyText(url,btn);});
+  }else{copyText(url,btn);}
+}
+
+/* 画像ファイル→縮小してデータURI化 */
+function fileToDataUri(file,cb){
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=640,scale=Math.min(1,max/Math.max(img.width,img.height));
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.width*scale));
+      canvas.height=Math.max(1,Math.round(img.height*scale));
+      canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+      cb(canvas.toDataURL("image/jpeg",0.72));
+    };
+    img.onerror=function(){cb(null);};
+    img.src=reader.result;
+  };
+  reader.onerror=function(){cb(null);};
+  reader.readAsDataURL(file);
+}
+
+function imgField(labelText,getVal,setVal){
+  var wrap=el("div");
+  wrap.appendChild(el("label",null,labelText));
+  var input=el("input");input.type="url";input.placeholder="https://example.com/image.jpg";
+  input.setAttribute("autocomplete","off");input.setAttribute("autocapitalize","none");input.setAttribute("spellcheck","false");
+  var prev=el("img","img-prev");prev.alt="";
+  function refresh(){
+    var v=getVal();
+    if(v&&isSafeImg(v)){prev.src=v;prev.style.display="block";}else{prev.removeAttribute("src");prev.style.display="none";}
+    if(v&&v.indexOf("data:")!==0){input.value=v;}else if(!v){input.value="";}
+  }
+  input.addEventListener("input",function(){setVal(input.value.trim());refresh();});
+  var row=el("div","file-row");
+  var fl=el("label","file-label","画像ファイルを選ぶ");
+  var fi=el("input");fi.type="file";fi.accept="image/*";
+  fi.addEventListener("change",function(){
+    if(!fi.files||!fi.files[0])return;
+    fileToDataUri(fi.files[0],function(uri){
+      if(uri){setVal(uri);input.value="";refresh();}
+      else{alert("画像を読み込めませんでした。");}
+    });
+  });
+  fl.appendChild(fi);row.appendChild(fl);
+  row.appendChild(el("span","note","ファイルは縮小してリンクに埋め込みます。長くなりすぎる場合はURL方式がおすすめです。"));
+  wrap.appendChild(input);wrap.appendChild(row);wrap.appendChild(prev);
+  refresh();
+  return wrap;
+}
+
+function textField(labelText,getVal,setVal,placeholder){
+  var wrap=el("div");
+  wrap.appendChild(el("label",null,labelText));
+  var input=el("input");input.type="text";input.value=getVal()||"";input.placeholder=placeholder||"";
+  input.addEventListener("input",function(){setVal(input.value);});
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function renderEditor(){
+  var ed=document.getElementById("editor");
+  ed.innerHTML="";
+  document.getElementById("modeNote").textContent=currentTpl.note;
+  ed.appendChild(textField("タイトル",function(){return state.title;},function(v){state.title=v;}));
+  ed.appendChild(textField("説明（任意）",function(){return state.desc;},function(v){state.desc=v;}));
+  ed.appendChild(imgField("表紙画像（任意）",function(){return state.cover;},function(v){state.cover=v;}));
+
+  if(state.mode==="card"){
+    var mw=el("div");mw.appendChild(el("label",null,"メッセージ"));
+    var ta=el("textarea");ta.value=state.message||"";
+    ta.addEventListener("input",function(){state.message=ta.value;});
+    mw.appendChild(ta);ed.appendChild(mw);
+    return;
+  }
+
+  state.questions.forEach(function(q,qi){
+    var box=el("div","qbox");
+    var head=el("div","qbox-head");
+    head.appendChild(el("strong",null,"問題 "+(qi+1)));
+    var del=el("button","del-btn","✕");del.type="button";del.setAttribute("aria-label","問題を削除");
+    del.addEventListener("click",function(){state.questions.splice(qi,1);renderEditor();});
+    head.appendChild(del);box.appendChild(head);
+    box.appendChild(textField("問題文",function(){return q.q;},function(v){q.q=v;}));
+    box.appendChild(imgField("問題の画像（任意）",function(){return q.img;},function(v){q.img=v;}));
+    box.appendChild(el("label",null,"選択肢"));
+    q.choices.forEach(function(c,ci){
+      var row=el("div","choice-row");
+      if(state.mode==="quiz"||state.mode==="compat"){
+        var rw=el("label","radio-wrap");
+        var radio=el("input");radio.type="radio";radio.name="ans-"+qi;radio.checked=(q.answer===ci);
+        radio.addEventListener("change",function(){q.answer=ci;});
+        rw.appendChild(radio);rw.appendChild(document.createTextNode(state.mode==="compat"?"私の答え":"正解"));
+        row.appendChild(rw);
+      }
+      var ci2=el("input");ci2.type="text";ci2.value=c.t;ci2.placeholder="選択肢 "+(ci+1);
+      ci2.addEventListener("input",function(){c.t=ci2.value;});
+      row.appendChild(ci2);
+      if(state.mode==="diag"){
+        var sel=el("select");
+        state.results.forEach(function(r,ri){
+          var op=el("option",null,r.name||("タイプ"+(ri+1)));op.value=ri;if(c.type===ri)op.selected=true;sel.appendChild(op);
+        });
+        sel.addEventListener("change",function(){c.type=parseInt(sel.value,10)||0;});
+        row.appendChild(sel);
+      }
+      var dc=el("button","del-btn","✕");dc.type="button";dc.setAttribute("aria-label","選択肢を削除");
+      dc.addEventListener("click",function(){
+        q.choices.splice(ci,1);
+        if(q.answer!=null){if(q.answer===ci)q.answer=null;else if(q.answer>ci)q.answer--;}
+        renderEditor();
+      });
+      row.appendChild(dc);
+      box.appendChild(row);
+    });
+    var addC=el("button","btn small sub","＋ 選択肢を追加");addC.type="button";addC.style.marginTop="10px";
+    addC.addEventListener("click",function(){q.choices.push({t:"",type:0});renderEditor();});
+    box.appendChild(addC);
+    if(state.mode==="quiz"||state.mode==="compat"){
+      box.appendChild(textField("解説（任意）",function(){return q.exp;},function(v){q.exp=v;}));
+    }
+    ed.appendChild(box);
+  });
+  var addQ=el("button","btn sub wide","＋ 問題を追加");addQ.type="button";
+  addQ.addEventListener("click",function(){
+    state.questions.push({q:"",img:"",choices:[{t:"",type:0},{t:"",type:0}],answer:null,exp:""});
+    renderEditor();
+  });
+  ed.appendChild(addQ);
+
+  if(state.mode==="diag"){
+    var rh=el("h2",null,"診断結果");rh.style.marginTop="22px";ed.appendChild(rh);
+    state.results.forEach(function(r,ri){
+      var box=el("div","qbox");
+      var head=el("div","qbox-head");
+      head.appendChild(el("strong",null,"タイプ "+(ri+1)));
+      var del=el("button","del-btn","✕");del.type="button";del.setAttribute("aria-label","タイプを削除");
+      del.addEventListener("click",function(){state.results.splice(ri,1);renderEditor();});
+      head.appendChild(del);box.appendChild(head);
+      box.appendChild(textField("タイプ名",function(){return r.name;},function(v){r.name=v;}));
+      var dw=el("div");dw.appendChild(el("label",null,"説明"));
+      var ta=el("textarea");ta.value=r.desc||"";
+      ta.addEventListener("input",function(){r.desc=ta.value;});
+      dw.appendChild(ta);box.appendChild(dw);
+      ed.appendChild(box);
+    });
+    var addR=el("button","btn sub wide","＋ タイプを追加");addR.type="button";
+    addR.addEventListener("click",function(){state.results.push({name:"",desc:""});renderEditor();});
+    ed.appendChild(addR);
+  }
+}
+
+function selectTemplate(tpl){
+  currentTpl=tpl;
+  state=clone(tpl.data);
+  state.mode=tpl.mode;
+  Array.prototype.forEach.call(document.querySelectorAll(".tpl"),function(b){
+    b.classList.toggle("sel",b.getAttribute("data-id")===tpl.id);
+  });
+  document.getElementById("result").style.display="none";
+  hideErr();
+  renderEditor();
+}
+
+var grid=document.getElementById("tplGrid");
+TEMPLATES.forEach(function(tpl){
+  var b=el("button","tpl");b.type="button";b.setAttribute("data-id",tpl.id);
+  var ic=el("span","tpl-icon",tpl.icon);ic.style.setProperty("--c",tpl.color);
+  var tx=el("span");
+  tx.appendChild(el("span","tpl-name",tpl.name));
+  tx.appendChild(el("span","tpl-desc",tpl.desc));
+  b.appendChild(ic);b.appendChild(tx);
+  b.addEventListener("click",function(){selectTemplate(tpl);});
+  grid.appendChild(b);
+});
+
+function showErr(t){var e=document.getElementById("errBox");e.textContent=t;e.style.display="block";}
+function hideErr(){var e=document.getElementById("errBox");e.textContent="";e.style.display="none";}
+
+function validate(){
+  if(!state.title.trim())return "タイトルを入力してください。";
+  if(state.cover&&!isSafeImg(state.cover))return "表紙画像は http:// / https:// のURLか、画像ファイルで指定してください。";
+  if(state.mode==="card"){
+    if(!state.message.trim())return "メッセージを入力してください。";
+    return null;
+  }
+  if(!state.questions.length)return "問題を1つ以上作ってください。";
+  for(var i=0;i<state.questions.length;i++){
+    var q=state.questions[i];
+    if(!q.q.trim())return "問題 "+(i+1)+" の問題文を入力してください。";
+    if(q.img&&!isSafeImg(q.img))return "問題 "+(i+1)+" の画像URLを確認してください。";
+    var filled=q.choices.filter(function(c){return c.t.trim();});
+    if(filled.length<2)return "問題 "+(i+1)+" の選択肢を2つ以上入力してください。";
+    if((state.mode==="quiz"||state.mode==="compat")&&(q.answer==null||!q.choices[q.answer]||!q.choices[q.answer].t.trim()))
+      return "問題 "+(i+1)+" の正解にチェックを入れてください。";
+  }
+  if(state.mode==="diag"){
+    if(state.results.length<2)return "診断タイプを2つ以上作ってください。";
+    for(var j=0;j<state.results.length;j++){
+      if(!state.results[j].name.trim())return "タイプ "+(j+1)+" の名前を入力してください。";
+    }
+  }
+  return null;
+}
+
+document.getElementById("createBtn").addEventListener("click",function(){
+  hideErr();
+  var err=validate();
+  if(err){showErr(err);return;}
+  var data=clone(state);
+  data.v=1;
+  data.questions=data.questions.map(function(q){
+    var keep=q.choices.map(function(c,ci){return{c:c,ci:ci};}).filter(function(x){return x.c.t.trim();});
+    var answer=null;
+    keep.forEach(function(x,newIdx){if(x.ci===q.answer)answer=newIdx;});
+    return{q:q.q.trim(),img:q.img||"",choices:keep.map(function(x){return{t:x.c.t.trim(),type:x.c.type||0};}),answer:answer,exp:(q.exp||"").trim()};
+  });
+  currentLink="https://share.ad-hub.f5.si/play.html#"+encodeData(data);
+  document.getElementById("outLink").value=currentLink;
+  document.getElementById("previewLink").href=currentLink;
+  document.getElementById("linkLen").textContent="リンクの長さ："+currentLink.length+"文字";
+  var warn=document.getElementById("lenWarn");
+  if(currentLink.length>8000){
+    warn.textContent="リンクがかなり長くなっています。画像ファイルの埋め込みが原因のことが多いです。送れない場合は、画像をURL方式に変えるか、画像を減らしてみてください。";
+    warn.style.display="block";
+  }else{warn.style.display="none";}
+  var qrWrap=document.getElementById("qrWrap"),qrBox=document.getElementById("qrcode");
+  if(currentLink.length<=1800&&window.QRCode){
+    qrBox.innerHTML="";
+    new QRCode(qrBox,{text:currentLink,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+    qrWrap.style.display="block";
+  }else{qrWrap.style.display="none";}
+  var res=document.getElementById("result");
+  res.style.display="block";
+  res.scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+document.getElementById("copyBtn").addEventListener("click",function(){if(currentLink)copyText(currentLink,this);});
+document.getElementById("shareBtn").addEventListener("click",function(){if(currentLink)shareLink(currentLink,this);});
+
+selectTemplate(TEMPLATES[0]);
+})();
+</script>
+</body>
+</html>

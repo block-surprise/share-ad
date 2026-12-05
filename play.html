@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クイズ＆診断｜Ad-Hub リンク共有</title>
+<meta name="description" content="友達から送られたクイズや診断で遊べるページです。自分でもクイズ＆診断メーカーで作れます。">
+<link rel="icon" type="image/jpeg" href="/favicon.jpg">
+<link rel="apple-touch-icon" href="/favicon.jpg">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="クイズ＆診断｜Ad-Hub リンク共有">
+<meta property="og:description" content="友達から送られたクイズや診断で遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ad-hub.f5.si/ad-hub.png">
+<meta property="og:url" content="https://share.ad-hub.f5.si/play.html">
+<meta property="og:site_name" content="Ad-Hub">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="クイズ＆診断｜Ad-Hub リンク共有">
+<meta name="twitter:description" content="友達から送られたクイズや診断で遊べます。">
+<meta name="twitter:image" content="https://ad-hub.f5.si/ad-hub.png">
+<link rel="canonical" href="https://share.ad-hub.f5.si/play.html">
+<meta name="robots" content="noindex,follow">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:linear-gradient(160deg,#eef6ff,#fdf2f8);color:#222;min-height:100vh}
+.bar{background:#fff;border-bottom:2px solid #dbeafe;position:sticky;top:0;z-index:50}
+.bar-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{font-weight:bold;font-size:17px;color:#111;text-decoration:none;margin-right:auto}
+.bar a.back{color:#2563eb;text-decoration:none;font-size:14px;font-weight:bold;padding:8px 10px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+.panel{background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:18px;text-align:center}
+h1{font-size:26px;line-height:1.4;margin:6px 0 10px}
+.lead{color:#555;font-size:15px;line-height:1.7;margin:0 0 18px;white-space:pre-wrap}
+.cover{max-width:100%;max-height:320px;border-radius:14px;margin:0 auto 16px;display:block;border:1px solid #e5e7eb}
+.qimg{max-width:100%;max-height:340px;border-radius:14px;margin:0 auto 16px;display:block;border:1px solid #e5e7eb}
+.progress{color:#888;font-size:13px;font-weight:bold;margin:0 0 8px}
+.qtext{font-size:21px;font-weight:bold;line-height:1.55;margin:0 0 18px;white-space:pre-wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:14px 22px;cursor:pointer;font-family:inherit;text-decoration:none;min-height:54px}
+.btn:active{opacity:.85}
+.btn.sub{background:#fff;color:#2563eb;border:2px solid #2563eb}
+.btn.wide{width:100%;margin-top:14px}
+.choices{display:grid;gap:12px}
+.choice{width:100%;text-align:left;background:#f8fbff;color:#222;border:2px solid #dbeafe;border-radius:14px;padding:16px;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;min-height:60px;line-height:1.5}
+.choice:active{opacity:.82}
+.choice.correct{background:#dcfce7;border-color:#22c55e}
+.choice.wrong{background:#fee2e2;border-color:#ef4444}
+.choice.picked{background:#eff6ff;border-color:#2563eb}
+.choice:disabled{cursor:default;opacity:1}
+.feedback{display:none;border-radius:14px;padding:16px;margin-top:16px;font-size:16px;line-height:1.7;text-align:left;white-space:pre-wrap}
+.feedback.ok{background:#f0fdf4;border:2px solid #bbf7d0;color:#166534}
+.feedback.ng{background:#fef2f2;border:2px solid #fecaca;color:#991b1b}
+.feedback.info{background:#eff6ff;border:2px solid #bfdbfe;color:#1e40af}
+.big-score{font-size:44px;font-weight:bold;color:#2563eb;margin:10px 0;line-height:1.2}
+.result-name{font-size:28px;font-weight:bold;color:#1d4ed8;margin:10px 0;line-height:1.4}
+.envelope{font-size:76px;line-height:1.2;margin:14px 0;cursor:pointer;background:none;border:none;font-family:inherit}
+.card-msg{display:none;font-size:19px;line-height:1.9;white-space:pre-wrap;background:#fdf2f8;border:2px solid #fbcfe8;border-radius:16px;padding:22px;margin-top:16px;text-align:left}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.note{font-size:12px;color:#888;line-height:1.6}
+.foot{text-align:center;color:#999;font-size:12px;line-height:1.8;padding:4px 12px 0}
+.foot a{color:#2563eb;text-decoration:none}
+@media(max-width:560px){.wrap{padding:20px 13px 44px}.panel{padding:18px}.action-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+<a class="brand" href="/">Ad-Hub リンク共有</a>
+<a class="back" href="/quiz.html">クイズ＆診断メーカー</a>
+</div></header>
+
+<main class="wrap">
+<section class="panel" id="stage" aria-live="polite"></section>
+<p class="foot"><a href="/quiz.html">自分もクイズ＆診断を作る</a> ｜ <a href="/">リンク共有の作成画面</a> ｜ <a href="/links.html">リンク集</a></p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var stage=document.getElementById("stage");
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function isSafeImg(u){return typeof u==="string"&&(/^https?:\/\//i.test(u)||/^data:image\//i.test(u));}
+function decodeData(code){
+  var b64=code.replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4){b64+="=";}
+  var bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++){bytes[i]=bin.charCodeAt(i);}
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function flashButton(btn,text){var old=btn.textContent;btn.textContent=text;setTimeout(function(){btn.textContent=old;},1600);}
+function copyText(text,btn){
+  function done(){flashButton(btn,"コピーしました");}
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else{fallback();}
+}
+
+var data=null;
+try{
+  var hash=location.hash.replace(/^#/,"");
+  if(hash)data=decodeData(hash);
+}catch(e){data=null;}
+
+function valid(d){
+  if(!d||typeof d!=="object")return false;
+  if(["quiz","diag","compat","poll","card"].indexOf(d.mode)<0)return false;
+  if(typeof d.title!=="string"||!d.title)return false;
+  if(d.mode==="card")return typeof d.message==="string"&&!!d.message;
+  if(!Array.isArray(d.questions)||!d.questions.length)return false;
+  for(var i=0;i<d.questions.length;i++){
+    var q=d.questions[i];
+    if(!q||typeof q.q!=="string"||!Array.isArray(q.choices)||q.choices.length<2)return false;
+  }
+  if(d.mode==="diag"&&(!Array.isArray(d.results)||!d.results.length))return false;
+  return true;
+}
+
+function showError(){
+  stage.innerHTML="";
+  stage.appendChild(el("h1",null,"クイズを読めませんでした"));
+  stage.appendChild(el("p","lead","リンクが壊れているか、クイズのデータが入っていません。自分でクイズや診断を作って友達に送ることもできます。"));
+  var a=el("a","btn wide","クイズ＆診断メーカーを開く");a.href="/quiz.html";
+  stage.appendChild(a);
+}
+if(!valid(data)){showError();return;}
+document.title=data.title+"｜クイズ＆診断";
+
+function addImg(parent,src,cls){
+  if(isSafeImg(src)){var img=el("img",cls);img.src=src;img.alt="";parent.appendChild(img);}
+}
+function resultActions(){
+  var row=el("div","action-row");
+  var share=el("button","btn","このクイズを共有");share.type="button";
+  share.addEventListener("click",function(){
+    var payload={title:data.title,text:data.title+" に挑戦してね！",url:location.href};
+    if(navigator.share&&(!navigator.canShare||navigator.canShare(payload))){
+      navigator.share(payload).catch(function(e){if(e&&e.name==="AbortError")return;copyText(location.href,share);});
+    }else{copyText(location.href,share);}
+  });
+  var make=el("a","btn sub","自分も作る");make.href="/quiz.html";
+  row.appendChild(share);row.appendChild(make);
+  return row;
+}
+
+if(data.mode==="card"){
+  stage.innerHTML="";
+  addImg(stage,data.cover,"cover");
+  stage.appendChild(el("h1",null,data.title));
+  if(data.desc)stage.appendChild(el("p","lead",data.desc));
+  var env=el("button","envelope","✉️");env.type="button";env.setAttribute("aria-label","カードを開く");
+  var msg=el("div","card-msg",data.message);
+  var openBtn=el("button","btn wide","カードを開く");openBtn.type="button";
+  function openCard(){env.style.display="none";openBtn.style.display="none";msg.style.display="block";}
+  env.addEventListener("click",openCard);
+  openBtn.addEventListener("click",openCard);
+  stage.appendChild(env);stage.appendChild(msg);stage.appendChild(openBtn);
+  stage.appendChild(resultActions());
+  return;
+}
+
+var idx=0,score=0,tally=data.results?data.results.map(function(){return 0;}):[];
+
+function showIntro(){
+  stage.innerHTML="";
+  addImg(stage,data.cover,"cover");
+  stage.appendChild(el("h1",null,data.title));
+  if(data.desc)stage.appendChild(el("p","lead",data.desc));
+  stage.appendChild(el("p","progress","全 "+data.questions.length+" 問"));
+  var start=el("button","btn wide","スタート");start.type="button";
+  start.addEventListener("click",function(){idx=0;score=0;tally=data.results?data.results.map(function(){return 0;}):[];showQuestion();});
+  stage.appendChild(start);
+}
+
+function showQuestion(){
+  var q=data.questions[idx];
+  stage.innerHTML="";
+  stage.appendChild(el("p","progress",(idx+1)+" / "+data.questions.length+" 問目"));
+  addImg(stage,q.img,"qimg");
+  stage.appendChild(el("p","qtext",q.q));
+  var box=el("div","choices");
+  var feedback=el("div","feedback");
+  var next=el("button","btn wide",idx+1<data.questions.length?"次の問題へ":"結果を見る");
+  next.type="button";next.style.display="none";
+  next.addEventListener("click",function(){idx++;if(idx<data.questions.length)showQuestion();else showResult();});
+  var answered=false;
+  q.choices.forEach(function(c,ci){
+    var b=el("button","choice",c.t);b.type="button";
+    b.addEventListener("click",function(){
+      if(answered)return;answered=true;
+      Array.prototype.forEach.call(box.children,function(x){x.disabled=true;});
+      if(data.mode==="quiz"||data.mode==="compat"){
+        var correct=(ci===q.answer);
+        if(correct)score++;
+        b.classList.add(correct?"correct":"wrong");
+        if(!correct&&box.children[q.answer])box.children[q.answer].classList.add("correct");
+        var head=data.mode==="compat"
+          ?(correct?"同じ答え！":"違う答えだった")
+          :(correct?"正解！":"残念…");
+        var ansText=q.choices[q.answer]?q.choices[q.answer].t:"";
+        feedback.textContent=head+(data.mode==="compat"?"\n相手の答え："+ansText:"")+(q.exp?"\n"+q.exp:"");
+        feedback.className="feedback "+(correct?"ok":"ng");
+      }else if(data.mode==="diag"){
+        var t=(typeof c.type==="number"&&tally[c.type]!=null)?c.type:0;
+        tally[t]++;
+        b.classList.add("picked");
+        feedback.textContent="選んだね。次へどうぞ！";
+        feedback.className="feedback info";
+      }else{ /* poll */
+        b.classList.add("picked");
+        feedback.textContent="「"+c.t+"」を選んだね。集計はされない投票です。";
+        feedback.className="feedback info";
+      }
+      feedback.style.display="block";
+      next.style.display="inline-flex";
+    });
+    box.appendChild(b);
+  });
+  stage.appendChild(box);
+  stage.appendChild(feedback);
+  stage.appendChild(next);
+}
+
+function showResult(){
+  stage.innerHTML="";
+  var total=data.questions.length;
+  if(data.mode==="quiz"){
+    stage.appendChild(el("h1",null,"結果"));
+    stage.appendChild(el("div","big-score",score+" / "+total+" 問正解"));
+    var rate=total?score/total:0;
+    stage.appendChild(el("p","lead",rate===1?"全問正解！すごい！":rate>=0.6?"なかなかの成績！":rate>0?"もう少し！再挑戦してみてね。":"次はきっと正解できるはず！"));
+  }else if(data.mode==="compat"){
+    var pct=total?Math.round(score/total*100):0;
+    stage.appendChild(el("h1",null,"相性チェック結果"));
+    stage.appendChild(el("div","big-score",pct+"%"));
+    stage.appendChild(el("p","lead",total+"問中 "+score+"問、答えが合いました。"+(pct>=80?"相性ばっちり！":pct>=50?"なかなか合ってるね。":"意外と違うところも多いみたい。")));
+  }else if(data.mode==="diag"){
+    var best=0;
+    tally.forEach(function(v,i){if(v>tally[best])best=i;});
+    var r=data.results[best]||{name:"",desc:""};
+    stage.appendChild(el("h1",null,"診断結果"));
+    stage.appendChild(el("div","result-name",r.name));
+    if(r.desc)stage.appendChild(el("p","lead",r.desc));
+  }else{ /* poll */
+    stage.appendChild(el("h1",null,"投票ありがとう！"));
+    stage.appendChild(el("p","lead","集計はされないので、結果は友達同士で話してみてね。"));
+  }
+  var again=el("button","btn sub wide","もう一度遊ぶ");again.type="button";
+  again.addEventListener("click",showIntro);
+  stage.appendChild(resultActions());
+  stage.appendChild(again);
+}
+
+showIntro();
+})();
+</script>
+</body>
+</html>
