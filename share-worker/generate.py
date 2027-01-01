@@ -11,6 +11,7 @@ import re
 import sys
 import urllib.request
 import urllib.error
+import urllib.parse
 from urllib.parse import urlparse, urljoin
 
 SITE_BASE = "https://share.ad-hub.f5.si"
@@ -54,6 +55,26 @@ def fetch_page(url):
         except LookupError:
             pass
     return data.decode("utf-8", errors="replace"), final_url
+
+
+def oembed_meta(url):
+    # YouTube等、通常取得でタイトルが取れないサイト向けのフォールバック
+    host = (urlparse(url).hostname or "").lower()
+    endpoints = []
+    if "youtube.com" in host or "youtu.be" in host:
+        endpoints.append("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(url, safe=""))
+    endpoints.append("https://noembed.com/embed?url=" + urllib.parse.quote(url, safe=""))
+    for ep in endpoints:
+        try:
+            req = urllib.request.Request(ep, headers={"User-Agent": "Mozilla/5.0 (compatible; AdHubShareBot/1.0)"})
+            with urllib.request.urlopen(req, timeout=15) as res:
+                d = json.loads(res.read().decode("utf-8", "replace"))
+            if d.get("title"):
+                return {"og:title": d["title"], "og:image": d.get("thumbnail_url", ""),
+                        "og:site_name": d.get("provider_name", "")}
+        except Exception:
+            continue
+    return {}
 
 
 def parse_attrs(tag):
@@ -381,12 +402,17 @@ def main():
         fail("URLは http:// または https:// で始まる必要があります: " + target)
     try:
         text, final_url = fetch_page(target)
-    except Exception as e:
-        fail("共有先ページを取得できませんでした: %s" % e)
-    meta, title_tag = extract_meta(text)
+        meta, title_tag = extract_meta(text)
+    except Exception:
+        final_url, meta, title_tag = target, {}, ""
     title = meta.get("og:title") or title_tag
+    if not title or title.strip().lower() in ("youtube", "- youtube"):
+        om = oembed_meta(target)
+        if om.get("og:title"):
+            meta = {**om, **{k: v for k, v in meta.items() if v and k != "og:title"}}
+            title = om["og:title"]
     if not title:
-        fail("共有先ページからタイトルを取得できませんでした")
+        title = urlparse(target).hostname or target
     desc = meta.get("og:description") or meta.get("description") or ""
     image = meta.get("og:image") or meta.get("twitter:image") or ""
     if image:
